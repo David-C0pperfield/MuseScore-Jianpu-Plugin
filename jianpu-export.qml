@@ -10,10 +10,12 @@
  *       在 扩展管理/首选项 中启用后，从 插件 菜单运行。
  */
 
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-import QtQuick.Dialogs 1.3
-import QtQuick.Layouts 1.15
+// 注意：MuseScore 4 的 Qt6 环境不接受带版本号的 QtQuick.Dialogs 导入，
+// 且其引擎只注册了 Qt.labs.platform（MuseScore 自身 QML 亦如此），故文件对话框用后者。
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Qt.labs.platform
 import MuseScore 3.0
 import FileIO 3.0
 import "jianpu-convert.js" as JC
@@ -22,7 +24,9 @@ import "jianpu-collect.js" as COL
 MuseScore {
     id: root
     menuPath: "Plugins.导出简谱文本"
+    title: "导出简谱文本"
     description: "将当前乐谱导出为简谱（Sparks NMN）文本：复制到剪贴板或保存为文件"
+    categoryCode: "composing-arranging-tools"
     version: "1.0"
     pluginType: "dialog"
     requiresScore: true
@@ -52,7 +56,7 @@ MuseScore {
             selectByMouse: true
             wrapMode: TextEdit.NoWrap
             text: root.nmnText
-            font.family: "Menlo, Consolas, monospace"
+            font.family: "Menlo"
             font.pixelSize: 11
         }
 
@@ -76,7 +80,7 @@ MuseScore {
         Label {
             id: statusLabel
             Layout.fillWidth: true
-            wrapMode: Label.Wrap
+            wrapMode: Text.Wrap
             text: "尚未转换"
             color: root.hasError ? "#c0392b" : "#444444"
         }
@@ -87,10 +91,9 @@ MuseScore {
     FileDialog {
         id: saveDialog
         title: "导出简谱文本"
-        selectExisting: false
-        selectMultiple: false
+        fileMode: FileDialog.SaveFile
         nameFilters: ["简谱文本 (*.nmn.txt)", "文本文件 (*.txt)"]
-        onAccepted: root.doExport(String(fileUrl))
+        onAccepted: root.doExport(String(saveDialog.file))
     }
 
     // -----------------------------------------------------------------------
@@ -154,19 +157,7 @@ MuseScore {
     function doOpenSaveDialog() {
         if (!nmnText) doConvert()
         if (!nmnText) return
-        try {
-            var base = (model_title_safely()) || "jianpu"
-            saveDialog.name = base + ".nmn.txt"
-        } catch (e) { /* 默认文件名失败不影响 */ }
         saveDialog.open()
-    }
-
-    function model_title_safely() {
-        try {
-            var t = curScore.metaTag("workTitle")
-            if (typeof t !== "string") return ""
-            return t.replace(/[\\/:*?"<>|]/g, "_").trim()
-        } catch (e) { return "" }
     }
 
     function doExport(urlStr) {

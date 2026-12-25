@@ -59,6 +59,7 @@ node tests/collect.test.cjs   # API 遍历逻辑测试（mock MuseScore API）
 - 元素：`chord.notes[].pitch/accidentalType/tieForward/tieBack`、`chordRest.duration/globalDuration/tuplet`
 - 小节：`measure.number/ticks/timesigNominal`
 - 文件：`FileIO 3.0`（读/写受限目录）、`MuseScore.newQProcess()`（MsProcess，用于剪贴板与跨目录移动文件）
+- 文件对话框：`Qt.labs.platform`（Qt6 无版本号导入）。注意：MuseScore 4 的 QML 引擎**不接受** `QtQuick.Dialogs 1.3` 这类带版本号的 Qt5 风格导入，且其引擎未注册 `QtQuick.Dialogs`（MuseScore 自身 QML 只用 `Qt.labs.platform`）；所有 Qt 模块导入均须不带版本号
 
 ### 已知限制
 
