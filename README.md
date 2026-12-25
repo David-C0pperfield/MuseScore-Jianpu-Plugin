@@ -24,8 +24,10 @@ N["Piano 2"]: 5dd - - - |||
 
 - 插件打开时自动转换当前乐谱，预览框中显示 NMN 文本
 - **复制到剪贴板**：通过系统命令写入剪贴板（macOS `pbcopy` / Windows `clip` / Linux `xclip`）
-- **导出到文件…**：选择保存位置。由于 MuseScore 插件的 FileIO 只允许写 MuseScore 数据目录等受限路径，插件会先写临时文件再用系统命令移动到目标位置；若移动失败则保留临时文件并提示路径
+- **导出到文件**：直接写入 MuseScore 数据目录（macOS/Windows 为 `~/Documents/MuseScore4/`，Linux 为 `~/.config/MuseScore4/`，都不可写时兜底到临时目录），文件名 `<曲名>-jianpu.nmn.txt`；**打开导出文件夹** 按钮可在访达/资源管理器中定位该文件
 - 修改乐谱后点 **重新转换** 刷新
+
+> 为什么不用原生保存对话框？MuseScore 4.7 的扩展上下文会注入自己的 `FileDialog` 类型（`muse::extensions::apiv1::FileDialog`），遮蔽 Qt 模块的同名类型，且该 API 未公开文档、属性随版本变化（实测无 `fileMode`/`nameFilters`）。为保证插件稳定加载，本插件不依赖任何对话框模块。
 
 ## 转换规则
 
@@ -58,8 +60,9 @@ node tests/collect.test.cjs   # API 遍历逻辑测试（mock MuseScore API）
 - 乐谱遍历：`curScore.newCursor()`、`cursor.track/segment/element/measure/keySignature/tempo`
 - 元素：`chord.notes[].pitch/accidentalType/tieForward/tieBack`、`chordRest.duration/globalDuration/tuplet`
 - 小节：`measure.number/ticks/timesigNominal`
-- 文件：`FileIO 3.0`（读/写受限目录）、`MuseScore.newQProcess()`（MsProcess，用于剪贴板与跨目录移动文件）
-- 文件对话框：`Qt.labs.platform`（Qt6 无版本号导入）。注意：MuseScore 4 的 QML 引擎**不接受** `QtQuick.Dialogs 1.3` 这类带版本号的 Qt5 风格导入，且其引擎未注册 `QtQuick.Dialogs`（MuseScore 自身 QML 只用 `Qt.labs.platform`）；所有 Qt 模块导入均须不带版本号。另外此构建的 FileDialog 不暴露 `nameFilters`/`defaultSuffix`（QFileDialogOptions 扩展属性未附加），只能使用 `fileMode`/`file`/`title`/`accepted`
+- 文件：`FileIO 3.0`（只允许写 MuseScore 数据目录等白名单路径：`isPathWriteable`）、`MuseScore.newQProcess()`（MsProcess，用于剪贴板与打开文件夹）
+- **Qt 模块导入必须不带版本号**（Qt6）：`import QtQuick.Dialogs 1.3` 会报 "version 1.3 is not installed"
+- **不要在插件 QML 中使用 `FileDialog` 这个名字**：MuseScore 扩展上下文注入了同名的 `muse::extensions::apiv1::FileDialog`，会遮蔽 Qt 模块的同名类型（QML 中后导入/上下文注入的类型优先），导致属性对不上的加载错误
 
 ### 已知限制
 
