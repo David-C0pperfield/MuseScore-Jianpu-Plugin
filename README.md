@@ -70,6 +70,12 @@ node tests/collect.test.cjs   # API 遍历逻辑测试（mock MuseScore API）
 - `timesigNominal` 若被约化（如 6/8 → 3/4、2/2 → 1/1），拍号显示可能不精确
 - 跨小节延音不合并（保持各小节时值正确），与网页版行为一致
 
+## 致谢 / Acknowledgement
+
+感谢 立花宏（Hiroshi Tachibana）长期维护的 [Jianpu Numbered Notation](https://musescore.org/en/project/jianpu-numbered-notation-ms-2-46) 插件——MuseScore 上出现最早的简谱插件之一，为本项目提供了参考与启发（本项目为其独立实现，未使用其代码）。
+
+Special thanks to Hiroshi Tachibana for the long-maintained [Jianpu Numbered Notation](https://musescore.org/en/project/jianpu-numbered-notation-ms-2-46) plugin — one of the earliest jianpu plugins for MuseScore, which served as a reference and inspiration for this project (this plugin is an independent implementation and uses no code from it).
+
 ## 许可证 / License
 
 [MIT](LICENSE) © 2026 David-C0pperfield
