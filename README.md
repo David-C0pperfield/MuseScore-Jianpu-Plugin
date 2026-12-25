@@ -69,3 +69,13 @@ node tests/collect.test.cjs   # API 遍历逻辑测试（mock MuseScore API）
 - 需要 MuseScore 4.x（Qt6）；Linux 剪贴板依赖 `xclip`（Wayland 下可改用 `wl-copy`，见 `jianpu-export.qml` 的 `doCopy`）
 - `timesigNominal` 若被约化（如 6/8 → 3/4、2/2 → 1/1），拍号显示可能不精确
 - 跨小节延音不合并（保持各小节时值正确），与网页版行为一致
+
+## 许可证 / License
+
+[MIT](LICENSE) © 2026 David-C0pperfield
+
+本插件是独立作品，仅调用 MuseScore 公开的插件 API，不包含 MuseScore 本体代码。依据 [FSF 的 GPL FAQ](https://www.gnu.org/licenses/gpl-faq.html#GPLPlugins)，只通过简单 API 通信的主程序与插件属于不同程序，因此本插件不构成 MuseScore（GPL）的衍生作品，可独立选择许可证。
+注意：若将本插件提交到 MuseScore 官方代码仓库，按 [MuseScore 许可政策](https://musescore.org/en/about/musescore-license-policy)，入库的第三方代码须为 GPL 或 GPL 兼容许可证。
+
+This plugin is a standalone work that only uses MuseScore's public plugin API and contains no MuseScore code. Per the [FSF GPL FAQ](https://www.gnu.org/licenses/gpl-faq.html#GPLPlugins), a main program and plugins that communicate through a simple API are separate programs, so this plugin is not a derivative work of MuseScore (GPL) and may be licensed independently.
+Note: if this plugin is ever submitted to MuseScore's official code repository, [MuseScore's license policy](https://musescore.org/en/about/musescore-license-policy) requires third-party code checked in there to be under GPL or a GPL-compatible license.
