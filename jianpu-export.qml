@@ -88,11 +88,12 @@ MuseScore {
 
     property bool hasError: false
 
+    // 注意：此构建的 Qt.labs.platform FileDialog 不暴露 nameFilters/defaultSuffix
+    // （它们是 QFileDialogOptions 扩展属性，未附加到 QML），只使用自有属性
     FileDialog {
         id: saveDialog
         title: "导出简谱文本"
         fileMode: FileDialog.SaveFile
-        nameFilters: ["简谱文本 (*.nmn.txt)", "文本文件 (*.txt)"]
         onAccepted: root.doExport(String(saveDialog.file))
     }
 
@@ -169,6 +170,10 @@ MuseScore {
             statusLabel.text = "无法解析保存路径"
             return
         }
+        // 无扩展名时自动补 .nmn.txt（对话框无文件过滤器）
+        var lastSlash = path.lastIndexOf('/')
+        var lastDot = path.lastIndexOf('.')
+        if (lastDot < lastSlash) path += '.nmn.txt'
         // 1) 直接写（若目标在 MuseScore 允许的目录内则成功）
         fileIO.source = path
         if (fileIO.write(nmnText)) {
